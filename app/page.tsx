@@ -290,7 +290,7 @@ export default function Home() {
                 <div className="p-3 rounded-full bg-white/5 group-hover:bg-gold/20 transition-colors">
                   <MapPin className="w-6 h-6" />
                 </div>
-                <span>495 Wellington Street West #100, Toronto ON, M5V 1E9</span>
+                <span className="text-xs sm:text-base">495 Wellington St W #100, Toronto ON, M5V 1E9</span>
               </a>
             </div>
 

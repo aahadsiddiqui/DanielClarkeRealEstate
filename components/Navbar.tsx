@@ -27,7 +27,7 @@ export default function Navbar() {
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between">
           {/* Logo */}
-          <Link href="/" className="relative w-32 h-16 md:w-40 md:h-20 transition-transform duration-300 hover:scale-105">
+          <Link href="/" className="relative w-40 h-20 md:w-48 md:h-24 transition-transform duration-300 hover:scale-105">
             <Image
               src="/logo.png"
               alt="Daniel Clarke Real Estate"
