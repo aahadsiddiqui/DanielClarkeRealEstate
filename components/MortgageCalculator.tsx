@@ -1,208 +1,193 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { useState } from "react";
-import { Calculator, DollarSign, Percent, Calendar } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { motion, useSpring, useTransform } from "framer-motion";
+import { DollarSign, Percent, Calendar, Wallet, ArrowUpRight } from "lucide-react";
+import { EASE_OUT, Reveal, SplitText } from "@/components/motion";
+import BalanceChart from "@/components/BalanceChart";
+import { useIntroDone } from "@/lib/intro";
+import { mortgage } from "@/lib/mortgage";
+
+const money = (n: number) => "$" + (isFinite(n) ? Math.max(0, n) : 0).toLocaleString("en-US", { maximumFractionDigits: 0 });
+
+/** Number that glides to its new value instead of jumping. */
+function AnimatedMoney({ value, className }: { value: number; className?: string }) {
+    const spring = useSpring(isFinite(value) ? value : 0, { stiffness: 90, damping: 20 });
+    const text = useTransform(spring, (v) => money(v));
+    useEffect(() => {
+        spring.set(isFinite(value) && !isNaN(value) ? value : 0);
+    }, [value, spring]);
+    return <motion.span className={className}>{text}</motion.span>;
+}
+
+function Field({
+    icon: Icon,
+    label,
+    value,
+    onChange,
+    min,
+    max,
+    step,
+    id,
+}: {
+    icon: typeof DollarSign;
+    label: string;
+    value: number;
+    onChange: (v: number) => void;
+    min: number;
+    max: number;
+    step: number;
+    id: string;
+}) {
+    const fill = Math.min(100, Math.max(0, ((value - min) / (max - min)) * 100));
+    return (
+        <div>
+            <div className="mb-3 flex items-center justify-between gap-4">
+                <label htmlFor={id} className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-white/50">
+                    <Icon className="h-4 w-4 text-gold" />
+                    {label}
+                </label>
+                <input
+                    id={id}
+                    type="number"
+                    step={step}
+                    value={value}
+                    onChange={(e) => onChange(Number(e.target.value))}
+                    className="w-36 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-1.5 text-right font-medium tabular-nums text-bone transition-colors focus:border-gold/60 focus:outline-none"
+                />
+            </div>
+            <input
+                type="range"
+                aria-label={label}
+                min={min}
+                max={max}
+                step={step}
+                value={value}
+                onChange={(e) => onChange(Number(e.target.value))}
+                className="gold-range w-full"
+                style={{ ["--fill" as string]: `${fill}%` }}
+            />
+        </div>
+    );
+}
 
 export default function MortgageCalculator() {
     const [purchasePrice, setPurchasePrice] = useState(500000);
     const [downPayment, setDownPayment] = useState(100000);
     const [interestRate, setInterestRate] = useState(5.5);
     const [amortization, setAmortization] = useState(25);
+    const introDone = useIntroDone();
 
-    const loanAmount = purchasePrice - downPayment;
-    const monthlyRate = interestRate / 100 / 12;
-    const numberOfPayments = amortization * 12;
-
-    const monthlyPayment = loanAmount *
-        (monthlyRate * Math.pow(1 + monthlyRate, numberOfPayments)) /
-        (Math.pow(1 + monthlyRate, numberOfPayments) - 1);
-
-    const totalPaid = monthlyPayment * numberOfPayments;
-    const totalInterest = totalPaid - loanAmount;
-    const downPaymentPercent = (downPayment / purchasePrice) * 100;
+    const m = useMemo(() => mortgage(purchasePrice, downPayment, interestRate, amortization), [purchasePrice, downPayment, interestRate, amortization]);
+    const downShare = purchasePrice > 0 ? Math.min(1, Math.max(0, downPayment / purchasePrice)) : 0;
+    const principalShare = m.totalPaid > 0 ? m.loan / m.totalPaid : 1;
+    const enter = (delay: number) => ({
+        initial: { opacity: 0, y: 30 },
+        animate: introDone ? { opacity: 1, y: 0 } : {},
+        transition: { duration: 0.9, ease: EASE_OUT, delay },
+    });
 
     return (
-        <section id="mortgage-calculator" className="relative z-10 py-24 px-4 sm:px-6 lg:px-8">
-            <div className="max-w-6xl mx-auto">
-                <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.8 }}
-                    className="text-center mb-16"
-                >
-                    <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">
-                        Mortgage Calculator
-                    </h2>
-                    <div className="w-20 h-1 bg-gold mx-auto rounded-full mb-6" />
-                    <p className="text-gray-400 text-lg max-w-3xl mx-auto">
-                        Calculate your estimated monthly mortgage payments and see how different factors affect your costs.
-                    </p>
-                </motion.div>
+        <>
+            <section id="mortgage-calculator" className="relative overflow-hidden px-4 pb-24 pt-32 sm:px-6 md:pt-40 lg:px-8">
+                <div className="mx-auto max-w-7xl">
+                    <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr] lg:items-end">
+                        <SplitText as="h1" onLoad delay={0.2} text="Mortgage *Calculator*" className="font-display text-[clamp(2.75rem,7.5vw,6.5rem)] leading-[0.98] text-bone" />
+                        <motion.p className="max-w-md text-lg leading-relaxed text-white/65 lg:pb-3" {...enter(0.5)}>
+                            Calculate your estimated monthly mortgage payments and see how different factors affect your costs.
+                        </motion.p>
+                    </div>
 
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                    {/* Input Section */}
-                    <motion.div
-                        initial={{ opacity: 0, x: -20 }}
-                        whileInView={{ opacity: 1, x: 0 }}
-                        viewport={{ once: true }}
-                        transition={{ duration: 0.8 }}
-                        className="bg-white/5 backdrop-blur-xl p-8 rounded-3xl border border-white/10"
-                    >
-                        <div className="flex items-center gap-3 mb-8">
-                            <div className="p-3 rounded-full bg-gold/10">
-                                <Calculator className="w-6 h-6 text-gold" />
-                            </div>
-                            <h3 className="text-2xl font-bold text-white">Input Details</h3>
-                        </div>
+                    <div className="mt-14 grid items-stretch gap-12 lg:grid-cols-2 lg:gap-20">
+                        <motion.div className="space-y-10 lg:py-4" {...enter(0.65)}>
+                            <Field id="price" icon={DollarSign} label="Purchase Price" value={purchasePrice} onChange={setPurchasePrice} min={100000} max={2000000} step={10000} />
+                            <Field id="down" icon={Wallet} label={`Down Payment (${(downShare * 100).toFixed(1)}%)`} value={downPayment} onChange={setDownPayment} min={0} max={Math.max(purchasePrice * 0.5, 5000)} step={5000} />
+                            <Field id="rate" icon={Percent} label="Interest Rate (Annual)" value={interestRate} onChange={setInterestRate} min={2} max={10} step={0.1} />
+                            <Field id="amort" icon={Calendar} label="Amortization (Years)" value={amortization} onChange={setAmortization} min={5} max={30} step={1} />
+                        </motion.div>
 
-                        <div className="space-y-6">
-                            {/* Purchase Price */}
-                            <div>
-                                <label className="flex items-center gap-2 text-sm font-medium text-gray-300 mb-2">
-                                    <DollarSign className="w-4 h-4 text-gold" />
-                                    Purchase Price
-                                </label>
-                                <input
-                                    type="number"
-                                    value={purchasePrice}
-                                    onChange={(e) => setPurchasePrice(Number(e.target.value))}
-                                    className="w-full px-4 py-3 rounded-xl bg-midnight/50 border border-white/10 text-white focus:outline-none focus:border-gold/50 focus:ring-1 focus:ring-gold/50 transition-all"
-                                />
-                                <input
-                                    type="range"
-                                    min="100000"
-                                    max="2000000"
-                                    step="10000"
-                                    value={purchasePrice}
-                                    onChange={(e) => setPurchasePrice(Number(e.target.value))}
-                                    className="w-full mt-2 accent-gold"
-                                />
-                            </div>
-
-                            {/* Down Payment */}
-                            <div>
-                                <label className="flex items-center gap-2 text-sm font-medium text-gray-300 mb-2">
-                                    <DollarSign className="w-4 h-4 text-gold" />
-                                    Down Payment ({downPaymentPercent.toFixed(1)}%)
-                                </label>
-                                <input
-                                    type="number"
-                                    value={downPayment}
-                                    onChange={(e) => setDownPayment(Number(e.target.value))}
-                                    className="w-full px-4 py-3 rounded-xl bg-midnight/50 border border-white/10 text-white focus:outline-none focus:border-gold/50 focus:ring-1 focus:ring-gold/50 transition-all"
-                                />
-                                <input
-                                    type="range"
-                                    min="0"
-                                    max={purchasePrice * 0.5}
-                                    step="5000"
-                                    value={downPayment}
-                                    onChange={(e) => setDownPayment(Number(e.target.value))}
-                                    className="w-full mt-2 accent-gold"
-                                />
-                            </div>
-
-                            {/* Interest Rate */}
-                            <div>
-                                <label className="flex items-center gap-2 text-sm font-medium text-gray-300 mb-2">
-                                    <Percent className="w-4 h-4 text-gold" />
-                                    Interest Rate (Annual)
-                                </label>
-                                <input
-                                    type="number"
-                                    step="0.1"
-                                    value={interestRate}
-                                    onChange={(e) => setInterestRate(Number(e.target.value))}
-                                    className="w-full px-4 py-3 rounded-xl bg-midnight/50 border border-white/10 text-white focus:outline-none focus:border-gold/50 focus:ring-1 focus:ring-gold/50 transition-all"
-                                />
-                                <input
-                                    type="range"
-                                    min="2"
-                                    max="10"
-                                    step="0.1"
-                                    value={interestRate}
-                                    onChange={(e) => setInterestRate(Number(e.target.value))}
-                                    className="w-full mt-2 accent-gold"
-                                />
-                            </div>
-
-                            {/* Amortization */}
-                            <div>
-                                <label className="flex items-center gap-2 text-sm font-medium text-gray-300 mb-2">
-                                    <Calendar className="w-4 h-4 text-gold" />
-                                    Amortization Period (Years)
-                                </label>
-                                <input
-                                    type="number"
-                                    value={amortization}
-                                    onChange={(e) => setAmortization(Number(e.target.value))}
-                                    className="w-full px-4 py-3 rounded-xl bg-midnight/50 border border-white/10 text-white focus:outline-none focus:border-gold/50 focus:ring-1 focus:ring-gold/50 transition-all"
-                                />
-                                <input
-                                    type="range"
-                                    min="5"
-                                    max="30"
-                                    step="1"
-                                    value={amortization}
-                                    onChange={(e) => setAmortization(Number(e.target.value))}
-                                    className="w-full mt-2 accent-gold"
-                                />
-                            </div>
-                        </div>
-                    </motion.div>
-
-                    {/* Results Section */}
-                    <motion.div
-                        initial={{ opacity: 0, x: 20 }}
-                        whileInView={{ opacity: 1, x: 0 }}
-                        viewport={{ once: true }}
-                        transition={{ duration: 0.8, delay: 0.2 }}
-                        className="space-y-6"
-                    >
-                        <div className="bg-gradient-to-br from-gold/20 to-gold/5 backdrop-blur-xl p-8 rounded-3xl border border-gold/30">
-                            <h3 className="text-sm font-medium text-gray-300 mb-2">Monthly Payment</h3>
-                            <p className="text-5xl font-bold text-white mb-1">
-                                ${isNaN(monthlyPayment) ? '0' : monthlyPayment.toLocaleString('en-US', { maximumFractionDigits: 0 })}
-                            </p>
-                            <p className="text-sm text-gray-400">per month</p>
-                        </div>
-
-                        <div className="bg-white/5 backdrop-blur-xl p-6 rounded-2xl border border-white/10">
-                            <h3 className="text-sm font-medium text-gray-300 mb-4">Payment Breakdown</h3>
-                            <div className="space-y-4">
-                                <div className="flex justify-between items-center">
-                                    <span className="text-gray-400">Loan Amount</span>
-                                    <span className="text-white font-semibold">
-                                        ${loanAmount.toLocaleString('en-US', { maximumFractionDigits: 0 })}
-                                    </span>
-                                </div>
-                                <div className="flex justify-between items-center">
-                                    <span className="text-gray-400">Total Interest</span>
-                                    <span className="text-white font-semibold">
-                                        ${isNaN(totalInterest) ? '0' : totalInterest.toLocaleString('en-US', { maximumFractionDigits: 0 })}
-                                    </span>
-                                </div>
-                                <div className="flex justify-between items-center pt-4 border-t border-white/10">
-                                    <span className="text-gray-400">Total Paid</span>
-                                    <span className="text-gold font-bold text-lg">
-                                        ${isNaN(totalPaid) ? '0' : totalPaid.toLocaleString('en-US', { maximumFractionDigits: 0 })}
-                                    </span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div className="bg-white/5 backdrop-blur-xl p-6 rounded-2xl border border-white/10">
-                            <p className="text-sm text-gray-400">
-                                <span className="text-gold font-medium">Note:</span> This calculator provides estimates only.
-                                Actual payments may vary based on property taxes, insurance, and other factors.
-                                Contact me for a detailed mortgage analysis.
-                            </p>
-                        </div>
-                    </motion.div>
+                        <motion.div className="relative" {...enter(0.8)}>
+                            <EquityHouse share={downShare} payment={m.payment} />
+                        </motion.div>
+                    </div>
                 </div>
+            </section>
+
+            <section className="bg-ink px-4 py-24 sm:px-6 md:py-32 lg:px-8">
+                <div className="mx-auto max-w-7xl">
+                    <SplitText text="Payment *Breakdown*" className="font-display text-4xl text-bone md:text-6xl" />
+                    <dl className="mt-12 grid gap-8 sm:grid-cols-3">
+                        {[
+                            ["Loan Amount", m.loan],
+                            ["Total Interest", m.totalInterest],
+                            ["Total Paid", m.totalPaid],
+                        ].map(([label, value]) => (
+                            <div key={label as string}>
+                                <dt className="text-white/60">{label}</dt>
+                                <dd><AnimatedMoney value={value as number} className="mt-1 block font-display text-4xl text-bone lg:text-5xl" /></dd>
+                            </div>
+                        ))}
+                    </dl>
+                    <div className="mt-12 flex h-2 gap-[2px] overflow-hidden rounded-full" role="img" aria-label={`Of everything you pay, ${Math.round(principalShare * 100)}% is principal and ${Math.round((1 - principalShare) * 100)}% is interest`}>
+                        <motion.span className="bg-gold" initial={false} animate={{ width: `${principalShare * 100}%` }} transition={{ type: "spring", stiffness: 90, damping: 20 }} />
+                        <span className="flex-1 bg-[#8d8674]" />
+                    </div>
+                    <div className="mt-4 flex flex-wrap gap-x-8 gap-y-2 text-white/65">
+                        <span className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-full bg-gold" /> Principal {Math.round(principalShare * 100)}%</span>
+                        <span className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-full bg-[#8d8674]" /> Interest {Math.round((1 - principalShare) * 100)}%</span>
+                    </div>
+
+                    <Reveal className="mt-20">
+                        <BalanceChart balances={m.balances} years={m.years} />
+                    </Reveal>
+
+                    <div className="mt-20 flex flex-col gap-8 border-t border-white/10 pt-10 md:flex-row md:items-center md:justify-between">
+                        <p className="max-w-2xl leading-relaxed text-white/60">
+                            <span className="font-medium text-gold">Note:</span> This calculator provides estimates only. Actual payments may vary based on property taxes,
+                            insurance, and other factors. Contact me for a detailed mortgage analysis.
+                        </p>
+                        <Link href="/contact" className="btn-gold shrink-0">
+                            Let&apos;s Connect <ArrowUpRight className="h-4 w-4" />
+                        </Link>
+                    </div>
+                </div>
+            </section>
+        </>
+    );
+}
+
+/** The house fills with gold to match the share you own on day one. */
+function EquityHouse({ share, payment }: { share: number; payment: number }) {
+    // Interior runs from the floor (y=378) to the peak (y=40)
+    const level = useSpring(0, { stiffness: 50, damping: 11 });
+    useEffect(() => level.set(share), [share, level]);
+    const y = useTransform(level, (v) => 378 - v * 338);
+    return (
+        <div className="relative mx-auto max-w-[560px]">
+            <svg viewBox="0 0 460 390" className="w-full" role="img" aria-label={`House ${Math.round(share * 100)}% filled, matching your down payment`}>
+                <defs>
+                    <clipPath id="equity-house"><path d="M230 40L400 168V378H60V168Z" /></clipPath>
+                </defs>
+                <path d="M60 168V378H400V168" fill="#0d0c0a" stroke="#D4AF37" strokeWidth="2" />
+                <g clipPath="url(#equity-house)">
+                    <motion.g style={{ y }}>
+                        <motion.path
+                            d="M-460 0Q-402 -13 -345 0T-230 0T-115 0T0 0T115 0T230 0T345 0T460 0V400H-460Z"
+                            fill="#D4AF37"
+                            fillOpacity={0.85}
+                            animate={{ x: [0, 230] }}
+                            transition={{ duration: 5, repeat: Infinity, ease: "linear" }}
+                        />
+                    </motion.g>
+                </g>
+                <path d="M20 190L230 32L440 190" fill="none" stroke="#D4AF37" strokeWidth="9" />
+                <path d="M336 110V54H366V132" fill="none" stroke="#D4AF37" strokeWidth="2" />
+            </svg>
+            <div className={`absolute inset-x-0 top-[31%] text-center transition-colors duration-500 ${share > 0.52 ? "text-midnight" : "text-bone"}`}>
+                <p>Monthly Payment</p>
+                <AnimatedMoney value={payment} className="mt-1 block font-display text-[clamp(2.75rem,6vw,4.75rem)] leading-none" />
             </div>
-        </section>
+        </div>
     );
 }

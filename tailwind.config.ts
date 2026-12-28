@@ -52,9 +52,19 @@ const config: Config = {
         },
         // Custom Elegant Colors
         midnight: "#050505",
-        gold: "#D4AF37",
+        ink: "#0c0b09",
+        bone: "#ede6d3",
+        gold: {
+          DEFAULT: "#D4AF37",
+          light: "#f1d98c",
+          deep: "#9c7b1e",
+        },
         silver: "#e2e8f0",
         charcoal: "#1e293b",
+      },
+      fontFamily: {
+        display: ["var(--font-display)", "Georgia", "serif"],
+        sans: ["var(--font-sans)", "system-ui", "sans-serif"],
       },
       borderRadius: {
         lg: "var(--radius)",
@@ -70,10 +80,20 @@ const config: Config = {
           from: { height: "var(--radix-accordion-content-height)" },
           to: { height: "0" },
         },
+        marquee: {
+          from: { transform: "translateX(0)" },
+          to: { transform: "translateX(-50%)" },
+        },
+        shimmer: {
+          from: { backgroundPosition: "200% 0" },
+          to: { backgroundPosition: "-200% 0" },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
+        marquee: "marquee 40s linear infinite",
+        shimmer: "shimmer 6s linear infinite",
       },
     },
   },

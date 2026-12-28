@@ -2,7 +2,6 @@
 
 import { motion, AnimatePresence } from "framer-motion";
 import { X, Send } from "lucide-react";
-import { Button } from "@/components/ui/button";
 
 interface GetStartedModalProps {
     isOpen: boolean;
@@ -21,7 +20,7 @@ export default function GetStartedModal({ isOpen, onClose }: GetStartedModalProp
                             animate={{ opacity: 1 }}
                             exit={{ opacity: 0 }}
                             onClick={onClose}
-                            className="absolute inset-0 bg-black/80 backdrop-blur-sm"
+                            className="absolute inset-0 bg-black/80 backdrop-blur-md"
                         />
 
                         {/* Modal */}
@@ -31,7 +30,7 @@ export default function GetStartedModal({ isOpen, onClose }: GetStartedModalProp
                             exit={{ opacity: 0, scale: 0.95, y: 20 }}
                             className="relative w-full max-w-lg z-10"
                         >
-                            <div className="bg-midnight border border-gold/20 rounded-2xl p-6 md:p-8 shadow-2xl relative overflow-hidden">
+                            <div className="relative overflow-hidden rounded-[2rem] border border-gold/20 bg-ink p-6 shadow-2xl md:p-10">
                                 {/* Close Button */}
                                 <button
                                     onClick={onClose}
@@ -41,7 +40,7 @@ export default function GetStartedModal({ isOpen, onClose }: GetStartedModalProp
                                 </button>
 
                                 <div className="text-center mb-8">
-                                    <h3 className="text-2xl font-bold text-white mb-2">Let&apos;s Get Started</h3>
+                                    <h3 className="mb-2 font-display text-4xl text-bone">Let&apos;s Get Started</h3>
                                     <p className="text-gray-400 text-sm">
                                         Fill out the form below and I&apos;ll help you navigate your real estate journey.
                                     </p>
@@ -61,7 +60,7 @@ export default function GetStartedModal({ isOpen, onClose }: GetStartedModalProp
                                             name="name"
                                             id="modal-name"
                                             required
-                                            className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white placeholder:text-gray-600 focus:outline-none focus:border-gold/50 focus:ring-1 focus:ring-gold/50 transition-all"
+                                            className="field"
                                             placeholder="John Doe"
                                         />
                                     </div>
@@ -75,7 +74,7 @@ export default function GetStartedModal({ isOpen, onClose }: GetStartedModalProp
                                             name="email"
                                             id="modal-email"
                                             required
-                                            className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white placeholder:text-gray-600 focus:outline-none focus:border-gold/50 focus:ring-1 focus:ring-gold/50 transition-all"
+                                            className="field"
                                             placeholder="john@example.com"
                                         />
                                     </div>
@@ -88,7 +87,7 @@ export default function GetStartedModal({ isOpen, onClose }: GetStartedModalProp
                                             type="tel"
                                             name="phone"
                                             id="modal-phone"
-                                            className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white placeholder:text-gray-600 focus:outline-none focus:border-gold/50 focus:ring-1 focus:ring-gold/50 transition-all"
+                                            className="field"
                                             placeholder="(555) 123-4567"
                                         />
                                     </div>
@@ -100,7 +99,7 @@ export default function GetStartedModal({ isOpen, onClose }: GetStartedModalProp
                                         <select
                                             name="goal"
                                             id="modal-goal"
-                                            className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white placeholder:text-gray-600 focus:outline-none focus:border-gold/50 focus:ring-1 focus:ring-gold/50 transition-all appearance-none cursor-pointer"
+                                            className="field appearance-none cursor-pointer"
                                         >
                                             <option value="Buy" className="bg-midnight">Buy a property</option>
                                             <option value="Sell" className="bg-midnight">Sell a property</option>
@@ -109,13 +108,10 @@ export default function GetStartedModal({ isOpen, onClose }: GetStartedModalProp
                                         </select>
                                     </div>
 
-                                    <Button
-                                        type="submit"
-                                        className="w-full bg-gold hover:bg-gold/90 text-midnight font-bold py-6 text-lg rounded-xl transition-all hover:scale-[1.02] hover:shadow-[0_0_20px_-5px_rgba(212,175,55,0.4)] flex items-center justify-center gap-2 mt-6"
-                                    >
+                                    <button type="submit" className="btn-gold mt-6 w-full !py-4">
                                         Get Started
                                         <Send className="w-4 h-4" />
-                                    </Button>
+                                    </button>
                                 </form>
                             </div>
                         </motion.div>
